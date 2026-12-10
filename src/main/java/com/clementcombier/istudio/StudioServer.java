@@ -1,67 +1,378 @@
 package com.clementcombier.istudio;
 
+import com.clementcombier.ipathway.GraphOutput;
 import com.clementcombier.ipathway.PathwayCompiler;
 import com.clementcombier.ipathway.PathwayDebugger;
-import com.clementcombier.ipathway.PathwayMetadata;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+
 import javax.xml.stream.XMLOutputFactory;
-import java.io.*;
+import javax.xml.stream.XMLStreamException;
 import java.awt.Desktop;
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.BindException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.StringJoiner;
 
 public final class StudioServer {
-    private StudioServer() {}
-    public static void main(String[] args) throws Exception {
-        int basePort=Integer.parseInt(System.getenv().getOrDefault("ISTUDIO_PORT","8765"));
-        HttpServer server=null; int port=basePort;
-        for(;port<basePort+20;port++) try { server=HttpServer.create(new InetSocketAddress("127.0.0.1",port),0); break; }
-        catch(BindException occupied) { System.out.println("Port "+port+" is busy; trying the next local port."); }
-        if(server==null) throw new BindException("No free local port in range "+basePort+"–"+(basePort+19));
-        server.createContext("/api/status",x->json(x,200,"{\"ready\":true,\"engine\":\"iPathway Java API\",\"revision\":"+Json.quote(revision())+"}"));
-        server.createContext("/api/compile",StudioServer::compile); server.createContext("/api/debug",StudioServer::debug); server.createContext("/",StudioServer::asset);
-        server.start(); String url="http://127.0.0.1:"+port+"/"; System.out.println("iStudio at "+url+" (iPathway "+revision()+")");
-        try { if(Desktop.isDesktopSupported()&&Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) Desktop.getDesktop().browse(URI.create(url)); }
-        catch(Exception e) { System.out.println("Open this address in your browser: "+url); }
+
+    private static final String HOST = "127.0.0.1";
+    private static final int DEFAULT_PORT = 8765;
+    private static final int MAX_REQUEST_BYTES = 500_000;
+
+    private StudioServer() {
     }
-    private static void compile(HttpExchange x)throws IOException {
-        if(!x.getRequestMethod().equals("POST")){json(x,405,"{\"error\":\"POST required\"}");return;}
+
+    public static void main(String[] args) throws IOException {
+        int basePort = Integer.parseInt(
+                System.getenv().getOrDefault("ISTUDIO_PORT", String.valueOf(DEFAULT_PORT))
+        );
+
+        HttpServer server = createServer(basePort);
+
+        server.createContext("/api/status", StudioServer::status);
+        server.createContext("/api/compile", StudioServer::compile);
+        server.createContext("/api/debug", StudioServer::debug);
+        server.createContext("/", StudioServer::asset);
+        server.start();
+
+        String url = "http://" + HOST + ":" + server.getAddress().getPort() + "/";
+        System.out.println("iStudio at " + url + " (iPathway " + revision() + ")");
+
         try {
-            String source=Json.readStrings(body(x)).getOrDefault("source",""); var result=PathwayCompiler.compile(source);
-            if(result.graph().isEmpty()) {
-                String ds=result.diagnostics().stream().map(d->"{\"line\":"+d.line()+",\"code\":"+Json.quote(d.code())+",\"message\":"+Json.quote(d.message())+"}").reduce((a,b)->a+","+b).orElse("");
-                json(x,422,"{\"ok\":false,\"diagnostics\":["+ds+"]}");return;
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(URI.create(url));
             }
-            var g=result.graph().orElseThrow();
-            String ns=g.nodes().values().stream().map(n->"{\"id\":"+Json.quote(n.id())+",\"kind\":"+Json.quote(n.kind().keyword)+",\"label\":"+Json.quote(n.label())+",\"line\":"+n.line()+"}").reduce((a,b)->a+","+b).orElse("");
-            String es=g.topologicalOrder().stream().flatMap(id->g.outgoing().get(id).stream()).map(e->"{\"from\":"+Json.quote(e.from())+",\"to\":"+Json.quote(e.to())+"}").reduce((a,b)->a+","+b).orElse("");
-            String summary="Compiled "+g.nodes().size()+" pathway nodes and "+g.outgoing().values().stream().mapToInt(List::size).sum()+" contribution links.";
-            json(x,200,"{\"ok\":true,\"nodes\":["+ns+"],\"links\":["+es+"],\"summary\":"+Json.quote(summary)+",\"topology\":"+Json.quote(String.join(", ",g.topologicalOrder()))+",\"xml\":"+Json.quote(xml(g))+",\"dot\":"+Json.quote(dot(g))+"}");
-        }catch(Exception e){json(x,400,"{\"ok\":false,\"error\":"+Json.quote(message(e))+"}");}
+        } catch (Exception e) {
+            System.out.println("Open this address in your browser: " + url);
+        }
     }
-    private static void debug(HttpExchange x)throws IOException {
-        if(!x.getRequestMethod().equals("POST")){json(x,405,"{\"error\":\"POST required\"}");return;}
+
+    private static HttpServer createServer(int basePort) throws IOException {
+        if (basePort < 0 || basePort > 65535) {
+            throw new IllegalArgumentException("ISTUDIO_PORT must be between 0 and 65535.");
+        }
+
+        int lastPort = Math.min(basePort + 19, 65535);
+
+        for (int port = basePort; port <= lastPort; port++) {
+            try {
+                return HttpServer.create(new InetSocketAddress(HOST, port), 0);
+            } catch (BindException occupied) {
+                System.out.println("Port " + port + " is busy.");
+            }
+        }
+
+        throw new BindException("No free local port between " + basePort + " and " + lastPort);
+    }
+
+    private static void status(HttpExchange exchange) throws IOException {
+        String response = "{\"ready\":true"
+                + ",\"engine\":\"iPathway Java API\""
+                + ",\"revision\":" + Json.quote(revision())
+                + "}";
+
+        json(exchange, 200, response);
+    }
+
+    private static void compile(HttpExchange exchange) throws IOException {
+        if (!requirePost(exchange)) {
+            return;
+        }
+
+        String response;
+        int status;
+
         try {
-            var fields=Json.readStrings(body(x));String source=fields.getOrDefault("source","");String command=fields.getOrDefault("command","");var result=PathwayCompiler.compile(source);
-            if(result.graph().isEmpty()){json(x,422,"{\"ok\":false,\"error\":\"Compile the pathway successfully before debugging.\"}");return;}
-            var bytes=new ByteArrayOutputStream();var debugger=new PathwayDebugger(result.graph().orElseThrow(),source,new PrintStream(bytes,true,StandardCharsets.UTF_8));
-            debugger.run(new BufferedReader(new StringReader(command+"\nquit\n")));
-            json(x,200,"{\"ok\":true,\"output\":"+Json.quote(bytes.toString(StandardCharsets.UTF_8).replace("ipathway> ","").strip())+"}");
-        }catch(Exception e){json(x,400,"{\"ok\":false,\"error\":"+Json.quote(message(e))+"}");}
+            var fields = Json.readStrings(body(exchange));
+            String source = fields.getOrDefault("source", "");
+            var result = PathwayCompiler.compile(source);
+
+            if (result.graph().isEmpty()) {
+                status = 422;
+                response = diagnosticsJson(result);
+            } else {
+                status = 200;
+                response = compiledGraphJson(result.graph().orElseThrow());
+            }
+        } catch (IllegalArgumentException e) {
+            status = 400;
+            response = errorJson(message(e));
+        } catch (XMLStreamException e) {
+            status = 500;
+            response = errorJson("Could not export the compiled graph as XML: " + message(e));
+        }
+
+        json(exchange, status, response);
     }
-    private static String xml(PathwayCompiler.Graph g)throws Exception {
-        var out=new StringWriter();var w=XMLOutputFactory.newFactory().createXMLStreamWriter(out);w.writeStartDocument("UTF-8","1.0");w.writeStartElement("pathway");w.writeAttribute("version","1");PathwayMetadata md=g.metadata();
-        for(var d:md.declarations().values()){w.writeStartElement(d.kind());w.writeAttribute("id",d.id());w.writeAttribute("label",d.label());w.writeAttribute("line",Integer.toString(d.line()));if(!d.owner().isEmpty())w.writeAttribute("owner",d.owner());if(d.kind().equals("link")){var ends=d.id().split("->",2);w.writeAttribute("from",ends[0]);w.writeAttribute("to",ends[1]);}for(var a:d.attributes()){w.writeStartElement("attribute");w.writeAttribute("name",a.key());w.writeCharacters(a.value());w.writeEndElement();}w.writeEndElement();}
-        for(var o:md.observations()){w.writeEmptyElement("observe");w.writeAttribute("block",o.block());w.writeAttribute("datasource",o.datasource());}w.writeEndElement();w.writeEndDocument();w.close();return out.toString();
+
+    private static String diagnosticsJson(PathwayCompiler.Result result) {
+        var diagnostics = new StringJoiner(",", "[", "]");
+
+        for (var diagnostic : result.diagnostics()) {
+            diagnostics.add(
+                    "{\"line\":" + diagnostic.line()
+                            + ",\"code\":" + Json.quote(diagnostic.code())
+                            + ",\"message\":" + Json.quote(diagnostic.message())
+                            + "}"
+            );
+        }
+
+        return "{\"ok\":false,\"diagnostics\":" + diagnostics + "}";
     }
-    private static String dot(PathwayCompiler.Graph g){var b=new StringBuilder("digraph pathway {\n");for(String id:g.topologicalOrder()){var n=g.nodes().get(id);b.append("  ").append(Json.quote(id)).append(" [label=").append(Json.quote(n.label())).append("];\n");for(var e:g.outgoing().get(id))b.append("  ").append(Json.quote(e.from())).append(" -> ").append(Json.quote(e.to())).append(";\n");}return b.append("}\n").toString();}
-    private static void asset(HttpExchange x)throws IOException {String p=x.getRequestURI().getPath();String name=p.equals("/")?"index.html":p.substring(1);if(!name.matches("(?:index\\.html|web/(?:app\\.js|styles\\.css))")){x.sendResponseHeaders(404,-1);x.close();return;}try(var in=StudioServer.class.getResourceAsStream("/"+name)){if(in==null){x.sendResponseHeaders(404,-1);x.close();return;}byte[] b=in.readAllBytes();String type=name.endsWith(".html")?"text/html; charset=utf-8":name.endsWith(".css")?"text/css; charset=utf-8":"text/javascript; charset=utf-8";x.getResponseHeaders().set("Content-Type",type);x.sendResponseHeaders(200,b.length);try(var out=x.getResponseBody()){out.write(b);}}}
-    private static String body(HttpExchange x)throws IOException{byte[] b=x.getRequestBody().readNBytes(500001);if(b.length>500000)throw new IllegalArgumentException("Request too large");return new String(b,StandardCharsets.UTF_8);}
-    private static void json(HttpExchange x,int status,String text)throws IOException{byte[] b=text.getBytes(StandardCharsets.UTF_8);x.getResponseHeaders().set("Content-Type","application/json; charset=utf-8");x.getResponseHeaders().set("Cache-Control","no-store");x.sendResponseHeaders(status,b.length);x.getResponseBody().write(b);x.close();}
-    private static String message(Exception e){return e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();}
-    private static String revision(){try(var in=StudioServer.class.getResourceAsStream("/ipathway-version.properties")){if(in==null)return "local";return new String(in.readAllBytes(),StandardCharsets.UTF_8).strip();}catch(IOException e){return "unknown";}}
+
+    private static String compiledGraphJson(PathwayCompiler.Graph graph)
+            throws XMLStreamException {
+        var output = new GraphOutput(graph);
+        var nodes = new StringJoiner(",", "[", "]");
+        var links = new StringJoiner(",", "[", "]");
+        int linkCount = 0;
+
+        for (String id : graph.topologicalOrder()) {
+            var node = graph.nodes().get(id);
+            String accountability = output.accountabilityOf(id).name();
+
+            nodes.add(
+                    "{\"id\":" + Json.quote(node.id())
+                            + ",\"kind\":" + Json.quote(node.kind().keyword)
+                            + ",\"label\":" + Json.quote(node.label())
+                            + ",\"line\":" + node.line()
+                            + ",\"accountability\":" + Json.quote(accountability)
+                            + "}"
+            );
+
+            for (var edge : graph.outgoing().get(id)) {
+                links.add(
+                        "{\"from\":" + Json.quote(edge.from())
+                                + ",\"to\":" + Json.quote(edge.to())
+                                + ",\"crossesCeiling\":" + output.crossesCeiling(edge)
+                                + "}"
+                );
+                linkCount++;
+            }
+        }
+
+        String summary = "Compiled " + graph.nodes().size()
+                + " pathway nodes and " + linkCount + " contribution links.";
+
+        return "{\"ok\":true"
+                + ",\"nodes\":" + nodes
+                + ",\"links\":" + links
+                + ",\"summary\":" + Json.quote(summary)
+                + ",\"topology\":" + Json.quote(String.join(", ", graph.topologicalOrder()))
+                + ",\"xml\":" + Json.quote(xml(graph))
+                + ",\"dot\":" + Json.quote(output.toDot())
+                + "}";
+    }
+
+    private static void debug(HttpExchange exchange) throws IOException {
+        if (!requirePost(exchange)) {
+            return;
+        }
+
+        String response;
+        int status;
+
+        try {
+            var fields = Json.readStrings(body(exchange));
+            String source = fields.getOrDefault("source", "");
+            String command = fields.getOrDefault("command", "");
+            var result = PathwayCompiler.compile(source);
+
+            if (result.graph().isEmpty()) {
+                status = 422;
+                response = errorJson("Compile the pathway successfully before debugging.");
+            } else {
+                String output = runDebugger(result.graph().orElseThrow(), source, command);
+                status = 200;
+                response = "{\"ok\":true,\"output\":" + Json.quote(output) + "}";
+            }
+        } catch (IllegalArgumentException e) {
+            status = 400;
+            response = errorJson(message(e));
+        }
+
+        json(exchange, status, response);
+    }
+
+    private static String runDebugger(
+            PathwayCompiler.Graph graph,
+            String source,
+            String command
+    ) throws IOException {
+        var bytes = new ByteArrayOutputStream();
+
+        try (
+                var printer = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+                var input = new BufferedReader(new StringReader(command + "\nquit\n"))
+        ) {
+            var debugger = new PathwayDebugger(graph, source, printer);
+            debugger.run(input);
+        }
+
+        return bytes.toString(StandardCharsets.UTF_8)
+                .replace("ipathway> ", "")
+                .strip();
+    }
+
+    private static String xml(PathwayCompiler.Graph graph) throws XMLStreamException {
+        var text = new StringWriter();
+        var writer = XMLOutputFactory.newFactory().createXMLStreamWriter(text);
+
+        try {
+            writer.writeStartDocument("UTF-8", "1.0");
+            writer.writeStartElement("pathway");
+            writer.writeAttribute("version", "1");
+
+            for (var declaration : graph.metadata().declarations().values()) {
+                writer.writeStartElement(declaration.kind());
+                writer.writeAttribute("id", declaration.id());
+                writer.writeAttribute("label", declaration.label());
+                writer.writeAttribute("line", Integer.toString(declaration.line()));
+
+                if (!declaration.owner().isEmpty()) {
+                    writer.writeAttribute("owner", declaration.owner());
+                }
+
+                if (declaration.kind().equals("link")) {
+                    String[] endpoints = declaration.id().split("->", 2);
+                    writer.writeAttribute("from", endpoints[0]);
+                    writer.writeAttribute("to", endpoints[1]);
+                }
+
+                for (var attribute : declaration.attributes()) {
+                    writer.writeStartElement("attribute");
+                    writer.writeAttribute("name", attribute.key());
+                    writer.writeCharacters(attribute.value());
+                    writer.writeEndElement();
+                }
+
+                writer.writeEndElement();
+            }
+
+            for (var observation : graph.metadata().observations()) {
+                writer.writeEmptyElement("observe");
+                writer.writeAttribute("block", observation.block());
+                writer.writeAttribute("datasource", observation.datasource());
+            }
+
+            writer.writeEndElement();
+            writer.writeEndDocument();
+            writer.flush();
+        } finally {
+            writer.close();
+        }
+
+        return text.toString();
+    }
+
+    private static void asset(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        String resource = path.equals("/") ? "/index.html" : path;
+
+        String contentType = switch (resource) {
+            case "/index.html" -> "text/html; charset=utf-8";
+            case "/web/app.js" -> "text/javascript; charset=utf-8";
+            case "/web/styles.css" -> "text/css; charset=utf-8";
+            default -> null;
+        };
+
+        if (contentType == null) {
+            sendNotFound(exchange);
+            return;
+        }
+
+        try (InputStream input = StudioServer.class.getResourceAsStream(resource)) {
+            if (input == null) {
+                sendNotFound(exchange);
+                return;
+            }
+
+            send(exchange, 200, contentType, input.readAllBytes());
+        }
+    }
+
+    private static void sendNotFound(HttpExchange exchange) throws IOException {
+        try {
+            exchange.sendResponseHeaders(404, -1);
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private static boolean requirePost(HttpExchange exchange) throws IOException {
+        if ("POST".equals(exchange.getRequestMethod())) {
+            return true;
+        }
+
+        exchange.getResponseHeaders().set("Allow", "POST");
+        json(exchange, 405, errorJson("POST required"));
+        return false;
+    }
+
+    private static String body(HttpExchange exchange) throws IOException {
+        byte[] bytes = exchange.getRequestBody().readNBytes(MAX_REQUEST_BYTES + 1);
+
+        if (bytes.length > MAX_REQUEST_BYTES) {
+            throw new IllegalArgumentException("Request too large");
+        }
+
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private static void json(HttpExchange exchange, int status, String text)
+            throws IOException {
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        send(exchange, status, "application/json; charset=utf-8",
+                text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void send(
+            HttpExchange exchange,
+            int status,
+            String contentType,
+            byte[] data
+    ) throws IOException {
+        try {
+            exchange.getResponseHeaders().set("Content-Type", contentType);
+            exchange.sendResponseHeaders(status, data.length);
+
+            try (OutputStream output = exchange.getResponseBody()) {
+                output.write(data);
+            }
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private static String errorJson(String message) {
+        return "{\"ok\":false,\"error\":" + Json.quote(message) + "}";
+    }
+
+    private static String message(Exception e) {
+        return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+    }
+
+    private static String revision() {
+        try (InputStream input = StudioServer.class.getResourceAsStream(
+                "/ipathway-version.properties")) {
+            if (input == null) {
+                return "local";
+            }
+
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8).strip();
+        } catch (IOException e) {
+            return "unknown";
+        }
+    }
 }

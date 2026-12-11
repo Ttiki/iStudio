@@ -1,8 +1,149 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>iStudio</title><link rel="stylesheet" href="/web/styles.css"></head><body>
-<header><a class="brand" href="/">iStudio</a><span id="project-title">Untitled pathway</span><span id="engine">Connecting to iPathway…</span><div class="actions"><button id="open">Open .path</button><button id="save">Save .path</button><button id="compile" class="primary">▶ Compile</button><input id="file" type="file" accept=".path" hidden></div></header>
-<main><aside><small>ADD BLOCK</small><button class="add" data-kind="impact">● &nbsp; Impact <b>＋</b></button><button class="add" data-kind="outcome">● &nbsp; Outcome <b>＋</b></button><button class="add" data-kind="output">● &nbsp; Output <b>＋</b></button><button class="add" data-kind="activity">● &nbsp; Activity <b>＋</b></button><p>Connect contributions from activities toward impacts.</p></aside>
-<section class="center"><nav><b>Impact pathway</b><div><button id="toggle-source">〈/〉 Source</button><button id="export">Export ⌄</button><div id="exports" class="pop hidden"><button data-type="xml">XML</button><button data-type="dot">Graphviz DOT</button></div></div></nav>
-<div class="board" id="board"><svg id="edges"></svg><div id="nodes"></div><div id="empty"><h2>Start with the change you want to see</h2><p>Add blocks from the left, then connect them on the board.</p><button id="first" class="primary">Add an impact</button></div></div>
-<section id="source-panel" class="source-panel hidden"><div class="source-head">iPathway source <span id="source-state">● Ready</span><button id="close-source">Close</button></div><textarea id="source" spellcheck="false"></textarea></section>
-<section class="console"><div class="tabs"><button class="tab active" data-tab="compile">Compiler</button><button class="tab" data-tab="debug">Debugger</button><span id="summary">Compile to inspect this pathway</span></div><div id="compiler-out">Compiler output and validation messages appear here.</div><div id="debug-panel" class="hidden"><pre id="debug-out">Use commands such as why id, effects id, nodes, show id, or path a b.</pre><form id="debug-form"><code>ipathway›</code><input id="command" placeholder="why community"><button>↵</button></form></div></section></section>
-<aside class="inspector"><small>INSPECTOR</small><div id="empty-inspector"><h3>Select a block</h3><p>Its contribution links will appear here.</p></div><div id="inspect" class="hidden"></div></aside></main><output id="toast"></output><script src="/web/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>iStudio</title>
+    <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<header>
+    <a class="brand" href="/">iStudio</a>
+    <span id="project-title">Untitled pathway</span>
+    <span id="engine">Connecting to iPathway…</span>
+
+    <div class="actions">
+        <button id="open" type="button">Open .path</button>
+        <button id="save" type="button">Save .path</button>
+        <button id="compile" type="button" class="primary">▶ Compile</button>
+        <input id="file" type="file" accept=".path" hidden>
+    </div>
+</header>
+
+<main>
+    <aside>
+        <small>ADD BLOCK</small>
+
+        <button class="add" data-kind="impact" type="button">
+            ● &nbsp; Impact <b>＋</b>
+        </button>
+        <button class="add" data-kind="outcome" type="button">
+            ● &nbsp; Outcome <b>＋</b>
+        </button>
+        <button class="add" data-kind="output" type="button">
+            ● &nbsp; Output <b>＋</b>
+        </button>
+        <button class="add" data-kind="activity" type="button">
+            ● &nbsp; Activity <b>＋</b>
+        </button>
+
+        <p>Connect contributions from activities toward impacts.</p>
+    </aside>
+
+    <section class="center">
+        <nav>
+            <b>Impact pathway</b>
+
+            <div class="nav-controls">
+                <div class="view-switch" role="group" aria-label="Diagram layout">
+                    <button
+                            class="active"
+                            data-view="topology"
+                            type="button"
+                            aria-pressed="true"
+                    >
+                        Topology
+                    </button>
+                    <button
+                            data-view="type"
+                            type="button"
+                            aria-pressed="false"
+                    >
+                        By type
+                    </button>
+                </div>
+
+                <div class="zoom-tools" aria-label="Diagram zoom controls">
+                    <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+                    <output id="zoom-level" aria-live="polite">100%</output>
+                    <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+                    <button id="fit-graph" type="button">Fit graph</button>
+                </div>
+
+                <button id="toggle-source" type="button">〈/〉 Source</button>
+
+                <button id="export" type="button">Export ⌄</button>
+                <div id="exports" class="pop hidden">
+                    <button data-type="xml" type="button">XML</button>
+                    <button data-type="dot" type="button">Graphviz DOT</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="board" id="board">
+            <div class="board-world" id="board-world">
+                <svg id="edges" aria-hidden="true"></svg>
+                <div id="nodes"></div>
+            </div>
+
+            <div id="empty">
+                <h2>Start with the change you want to see</h2>
+                <p>Add blocks from the left, then connect them on the board.</p>
+                <button id="first" class="primary" type="button">
+                    Add an impact
+                </button>
+            </div>
+        </div>
+
+        <section id="source-panel" class="source-panel hidden">
+            <div class="source-head">
+                iPathway source
+                <span id="source-state">● Ready</span>
+                <button id="close-source" type="button">Close</button>
+            </div>
+            <textarea id="source" spellcheck="false"></textarea>
+        </section>
+
+        <section class="console">
+            <div class="tabs">
+                <button class="tab active" data-tab="compile" type="button">
+                    Compiler
+                </button>
+                <button class="tab" data-tab="debug" type="button">
+                    Debugger
+                </button>
+                <span id="summary">Compile to inspect this pathway</span>
+            </div>
+
+            <div id="compiler-out">
+                Compiler output and validation messages appear here.
+            </div>
+
+            <div id="debug-panel" class="hidden">
+                <pre id="debug-out">Use commands such as why id, effects id, nodes, show id, or path a b.</pre>
+                <form id="debug-form">
+                    <code>ipathway›</code>
+                    <input id="command" placeholder="why community">
+                    <button type="submit">↵</button>
+                </form>
+            </div>
+        </section>
+    </section>
+
+    <aside class="inspector">
+        <small>INSPECTOR</small>
+
+        <div id="empty-inspector">
+            <h3>Select a block</h3>
+            <p>Its contribution links will appear here.</p>
+        </div>
+
+        <div id="inspect" class="hidden"></div>
+    </aside>
+</main>
+
+<output id="toast"></output>
+
+<script src="/web/app.js" defer></script>
+</body>
+</html>

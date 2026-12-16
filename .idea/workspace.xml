@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c03b40da-3217-4b32-8047-aa89d0387162" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/Metadata.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/canvas.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/compiler.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/datasources.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/documents.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/indicators.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/inspector.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/layout.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/measurement-ui.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/model.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/source-edits.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/state.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/ui.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/web/viewport.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/StudioServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/StudioServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/styles.css" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JavaScript File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Ttiki&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "git@github.com:Ttiki/iStudio.git",
+    "accountId": "382740f9-e851-4a8c-ba9d-e608402f9d59"
+  }
+}]]></component>
+  <component name="KmpPackageLockUpdaterData">{
+  &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
+  &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3NEiKShk7Zi18IFivibka8hFDLP" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "mainForce",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/clementcombier/IdeaProjects/iStudio",
+    "nodejs_package_manager_path": "npm"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources/web" />
+      <recent name="$PROJECT_DIR$/src/main/resources/web/js" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration default="true" type="Application" factoryName="Application">
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-c43a25bc677f-intellij.indexing.shared.core-IU-263.9005.22" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-IU-263.9005.22" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c03b40da-3217-4b32-8047-aa89d0387162" name="Changes" comment="" />
+      <created>1796818563623</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796818563623</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

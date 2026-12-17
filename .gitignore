@@ -1,3 +1,4 @@
 /vendor/iPathway/
 /build/
 *.class
+.idea

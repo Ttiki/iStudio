@@ -9,10 +9,12 @@
 <body>
 <header>
     <a class="brand" href="/">iStudio</a>
-    <span id="project-title">Untitled pathway</span>
+    <button id="project-title" class="diagram-title" type="button"
+            title="Rename diagram">Untitled pathway</button>
     <span id="engine">Connecting to iPathway…</span>
 
     <div class="actions">
+        <button id="datasources" type="button">Data sources</button>
         <button id="open" type="button">Open .path</button>
         <button id="save" type="button">Save .path</button>
         <button id="compile" type="button" class="primary">▶ Compile</button>
@@ -144,6 +146,18 @@
 
 <output id="toast"></output>
 
+<script src="/web/ui.js" defer></script>
+<script src="/web/state.js" defer></script>
+<script src="/web/layout.js" defer></script>
+<script src="/web/canvas.js" defer></script>
+<script src="/web/viewport.js" defer></script>
+<script src="/web/source-edits.js" defer></script>
+<script src="/web/model.js" defer></script>
+<script src="/web/compiler.js" defer></script>
+<script src="/web/indicators.js" defer></script>
+<script src="/web/datasources.js" defer></script>
+<script src="/web/inspector.js" defer></script>
+<script src="/web/documents.js" defer></script>
 <script src="/web/app.js" defer></script>
 </body>
 </html>

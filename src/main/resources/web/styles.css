@@ -684,3 +684,83 @@ nav > b {
         padding: 5px;
     }
 }
+
+/* Measurement authoring uses the existing iStudio colours and native dialogs. */
+.inspector { overflow-y: auto; }
+.measurement-section { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+.measurement-section h3 { font-size: 12px; margin: 0 0 10px; }
+.measurement-card { border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.measurement-card strong, .measurement-card small { display: block; }
+.measurement-card small { font: 9px var(--mono); color: #78857c; margin-top: 4px; }
+.measurement-card p, .measurement-section .help { font-size: 11px; line-height: 1.5; margin: 8px 0; }
+.measurement-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.measurement-card > button, .measurement-dialog > button { margin: 4px 5px 0 0; }
+.measurement-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: 11px; }
+.measurement-field input, .measurement-field select, .measurement-field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: white; color: var(--ink); }
+.measurement-field textarea { min-height: 85px; resize: vertical; }
+.measurement-field input:read-only { background: #f2f5f1; }
+.measurement-dialog { width: min(520px, calc(100vw - 32px)); max-height: 85vh; box-sizing: border-box; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 22px; color: var(--ink); }
+.measurement-dialog::backdrop { background: #1b302854; }
+.measurement-dialog h2 { font: 700 18px var(--display); margin: 0 0 18px; }
+.measurement-dialog .help { font-size: 11px; line-height: 1.5; }
+.measurement-error { color: #a44949; white-space: pre-wrap; font-size: 12px; }
+@media (max-width: 850px) {
+    main { grid-template-columns: 150px minmax(400px, 1fr) 235px; }
+    .inspector { display: block; }
+}
+
+
+/* Visual guide: below the lowest impact block. */
+.accountability-ceiling { pointer-events: none; }
+.accountability-ceiling line {
+    stroke: #728b7b;
+    stroke-width: 1.5;
+    stroke-dasharray: 8 6;
+}
+.accountability-ceiling rect { fill: #fafbf9; stroke: #cbd6ce; }
+.accountability-ceiling text {
+    fill: #526e5d;
+    font: 10px var(--mono, monospace);
+    font-weight: 500;
+    letter-spacing: .5px;
+    text-anchor: middle;
+}
+
+/* Preserve the compiler's existing visual membership/crossing flags. */
+.card.outside-accountability { border-style: dashed; }
+.edge.ceiling-crossing { stroke-dasharray: 6 4; }
+
+
+/* Per-block accountability exclusion control. */
+.accountability-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 0;
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+.accountability-toggle input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: var(--green, #316653);
+}
+
+/* Click the diagram name to rename it. */
+#project-title.diagram-title {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    padding: 5px 12px;
+    text-align: left;
+    cursor: pointer;
+}
+#project-title.diagram-title:hover { background: #f2f5f1; }
+#project-title.diagram-title:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

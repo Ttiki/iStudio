@@ -167,6 +167,7 @@ public final class StudioServer {
 
         return "{\"ok\":true"
                 + ",\"nodes\":" + nodes
+                + ",\"metadata\":" + MetadataJson.encode(graph.metadata())
                 + ",\"links\":" + links
                 + ",\"summary\":" + Json.quote(summary)
                 + ",\"topology\":" + Json.quote(String.join(", ", graph.topologicalOrder()))
@@ -282,7 +283,7 @@ public final class StudioServer {
 
         String contentType = switch (resource) {
             case "/index.html" -> "text/html; charset=utf-8";
-            case "/web/app.js" -> "text/javascript; charset=utf-8";
+            case "/web/ui.js", "/web/state.js", "/web/layout.js", "/web/canvas.js", "/web/viewport.js", "/web/source-edits.js", "/web/model.js", "/web/compiler.js", "/web/inspector.js", "/web/indicators.js", "/web/datasources.js", "/web/documents.js", "/web/app.js" -> "text/javascript; charset=utf-8";
             case "/web/styles.css" -> "text/css; charset=utf-8";
             default -> null;
         };

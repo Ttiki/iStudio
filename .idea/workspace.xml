@@ -4,25 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c03b40da-3217-4b32-8047-aa89d0387162" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/Metadata.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/canvas.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/compiler.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/datasources.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/documents.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/indicators.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/inspector.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/layout.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/measurement-ui.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/model.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/source-edits.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/state.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/ui.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/web/viewport.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/StudioServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/clementcombier/istudio/StudioServer.java" afterDir="false" />
+    <list default="true" id="c03b40da-3217-4b32-8047-aa89d0387162" name="Changes" comment="Added indicators and datasources back">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/web/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/canvas.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/canvas.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/documents.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/documents.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/inspector.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/inspector.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/source-edits.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/source-edits.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/web/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/styles.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/web/viewport.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/web/viewport.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,12 +36,12 @@
     &quot;assignee&quot;: &quot;Ttiki&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "git@github.com:Ttiki/iStudio.git",
-    "accountId": "382740f9-e851-4a8c-ba9d-e608402f9d59"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;git@github.com:Ttiki/iStudio.git&quot;,
+    &quot;accountId&quot;: &quot;382740f9-e851-4a8c-ba9d-e608402f9d59&quot;
   }
-}]]></component>
+}</component>
   <component name="KmpPackageLockUpdaterData">{
   &quot;jsModulesKotlinGradlePluginVersion&quot;: {},
   &quot;wasmModulesKotlinGradlePluginVersion&quot;: {}
@@ -64,23 +55,23 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "CidrDebugProfileConversion": "true",
-    "CidrDebugProfileConversion262": "true",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "mainForce",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/clementcombier/IdeaProjects/iStudio",
-    "nodejs_package_manager_path": "npm"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
+    &quot;CidrDebugProfileConversion262&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;mainForce&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/clementcombier/IdeaProjects/iStudio&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/main/resources/web" />
@@ -114,5 +105,9 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Added indicators and datasources back" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added indicators and datasources back" />
   </component>
 </project>

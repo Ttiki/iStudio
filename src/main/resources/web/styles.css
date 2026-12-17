@@ -708,3 +708,59 @@ nav > b {
     main { grid-template-columns: 150px minmax(400px, 1fr) 235px; }
     .inspector { display: block; }
 }
+
+
+/* Visual guide: below the lowest impact block. */
+.accountability-ceiling { pointer-events: none; }
+.accountability-ceiling line {
+    stroke: #728b7b;
+    stroke-width: 1.5;
+    stroke-dasharray: 8 6;
+}
+.accountability-ceiling rect { fill: #fafbf9; stroke: #cbd6ce; }
+.accountability-ceiling text {
+    fill: #526e5d;
+    font: 10px var(--mono, monospace);
+    font-weight: 500;
+    letter-spacing: .5px;
+    text-anchor: middle;
+}
+
+/* Preserve the compiler's existing visual membership/crossing flags. */
+.card.outside-accountability { border-style: dashed; }
+.edge.ceiling-crossing { stroke-dasharray: 6 4; }
+
+
+/* Per-block accountability exclusion control. */
+.accountability-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 10px 0;
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+.accountability-toggle input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: var(--green, #316653);
+}
+
+/* Click the diagram name to rename it. */
+#project-title.diagram-title {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    padding: 5px 12px;
+    text-align: left;
+    cursor: pointer;
+}
+#project-title.diagram-title:hover { background: #f2f5f1; }
+#project-title.diagram-title:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

@@ -57,6 +57,7 @@ function inspect(id) {
         } catch (error) { toast(error.message); }
     };
     if (state.data.metadata) {
+        renderAccountability(inspector, node);
         renderIndicators(inspector, node);
         renderDataSources(inspector, node);
     } else {
@@ -70,4 +71,55 @@ function clearInspector() {
     $("#inspect").replaceChildren();
     $("#inspect").classList.add("hidden");
     $("#empty-inspector").classList.remove("hidden");
+}
+
+/** Author an explicit exclusion, leaving inherited/default scope to the compiler. */
+function renderAccountability(parent, node) {
+    const record = SourceEdits.declaration(node.id);
+    if (!record) return;
+    const section = document.createElement("section");
+    section.className = "measurement-section";
+    const heading = document.createElement("h3");
+    heading.textContent = "Accountability";
+    const status = document.createElement("p");
+    status.className = "help";
+    status.textContent = node.accountability === "OUTSIDE"
+        ? "Current scope: outside the accountability ceiling."
+        : node.accountability === "INSIDE"
+            ? "Current scope: inside the accountability ceiling."
+            : "Current scope: unspecified.";
+
+    const label = document.createElement("label");
+    label.className = "accountability-toggle";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = record.attributes.some(attribute => attribute.key === "not_accountable");
+    const caption = document.createElement("span");
+    caption.textContent = "Mark explicitly outside the accountability ceiling";
+    const explanation = document.createElement("p");
+    explanation.className = "help";
+    explanation.id = "accountability-help-" + node.id;
+    explanation.textContent = "This applies to this block. Clearing the mark restores the model's default or inherited scope.";
+    checkbox.setAttribute("aria-describedby", explanation.id);
+    const error = document.createElement("p");
+    error.className = "measurement-error";
+    error.setAttribute("role", "alert");
+
+    checkbox.onchange = async () => {
+        const outside = checkbox.checked;
+        checkbox.disabled = true;
+        error.textContent = "";
+        try {
+            const expected = SourceEdits.snapshot();
+            await SourceEdits.commit(expected, text => SourceEdits.setBlockOutside(text, node.id, outside));
+        } catch (failure) {
+            checkbox.checked = record.attributes.some(attribute => attribute.key === "not_accountable");
+            error.textContent = failure.message;
+        } finally {
+            checkbox.disabled = false;
+        }
+    };
+    label.append(checkbox, caption);
+    section.append(heading, status, label, explanation, error);
+    parent.append(section);
 }

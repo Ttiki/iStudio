@@ -136,6 +136,15 @@ const SourceEdits = (() => {
         return result.join("\n");
     }
 
+    /** Clearing the mark restores the model's default/inherited scope. */
+    function setBlockOutside(text, blockId, outside) {
+        const block = declaration(blockId);
+        if (!block || !nodeKinds.has(block.kind)) throw new Error("Choose an activity, output, outcome or impact.");
+        return updateDeclaration(text, block, block.label, {
+            not_accountable: outside ? ["true"] : [],
+        });
+    }
+
     function removeLines(text, indexes) {
         return lines(text).flatMap((line, index) => {
             if (!indexes.has(index)) return [line];
@@ -189,5 +198,5 @@ const SourceEdits = (() => {
     }
 
     return { metadata, snapshot, declarations, declaration, properties, quote, validateId,
-        addIndicator, addDatasource, updateDeclaration, removeDeclaration, attach, detach, datasourceUsages, commit };
+        addIndicator, addDatasource, updateDeclaration, setBlockOutside, removeDeclaration, attach, detach, datasourceUsages, commit };
 })();

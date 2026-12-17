@@ -4,7 +4,10 @@ $("#compile").onclick = async () => {
     if (await compile()) toast("Pathway compiled");
 };
 
-source.oninput = queueCompile;
+source.oninput = () => {
+    syncDiagramNameFromSource();
+    queueCompile();
+};
 
 $("#datasources").onclick = async () => {
     try {

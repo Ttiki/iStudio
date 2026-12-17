@@ -41,10 +41,23 @@ function fitGraph() {
     const marginX = CARD_WIDTH / 2 + 20;
     const marginY = CARD_HEIGHT / 2 + 20;
 
-    const minX = Math.min(...points.map(point => point.x)) - marginX;
-    const maxX = Math.max(...points.map(point => point.x)) + marginX;
-    const minY = Math.min(...points.map(point => point.y)) - marginY;
-    const maxY = Math.max(...points.map(point => point.y)) + marginY;
+    const guide = accountabilityCeilingGeometry(state.data.nodes, state.positions);
+    const minX = Math.min(
+        Math.min(...points.map(point => point.x)) - marginX,
+        guide ? guide.left - 4 : Infinity
+    );
+    const maxX = Math.max(
+        Math.max(...points.map(point => point.x)) + marginX,
+        guide ? guide.right + 4 : -Infinity
+    );
+    const minY = Math.min(
+        Math.min(...points.map(point => point.y)) - marginY,
+        guide ? guide.y - guide.labelHeight / 2 - 8 : Infinity
+    );
+    const maxY = Math.max(
+        Math.max(...points.map(point => point.y)) + marginY,
+        guide ? guide.y + guide.labelHeight / 2 + 8 : -Infinity
+    );
 
     const graphWidth = Math.max(1, maxX - minX);
     const graphHeight = Math.max(1, maxY - minY);

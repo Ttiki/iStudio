@@ -1,0 +1,27 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.clementcombier</groupId>
+    <artifactId>istudio</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <ipathway.version>0.1.0-SNAPSHOT</ipathway.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.clementcombier</groupId>
+            <artifactId>ipathway-core</artifactId>
+            <version>${ipathway.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.clementcombier</groupId>
+            <artifactId>ipathway-cli</artifactId>
+            <version>${ipathway.version}</version>
+        </dependency>
+    </dependencies>
+</project>

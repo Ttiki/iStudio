@@ -1,0 +1,11 @@
+.git
+.idea
+*.iml
+**/.DS_Store
+build
+target
+out
+vendor
+.env
+.env.*
+*.log

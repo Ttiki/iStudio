@@ -25,7 +25,7 @@ import java.util.StringJoiner;
 
 public final class StudioServer {
 
-    private static final String HOST = "127.0.0.1";
+    private static final String HOST = System.getenv().getOrDefault("ISTUDIO_HOST", "127.0.0.1");
     private static final int DEFAULT_PORT = 8765;
     private static final int MAX_REQUEST_BYTES = 500_000;
 
